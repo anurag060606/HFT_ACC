@@ -63,3 +63,7 @@ module calc_cordic
         end
     end
 endmodule
+
+//final thoughts- so there's spatial parallelism of 5 cordic operations at the same time
+//there are 24 cordic iterations + 1 initial load = 25 cycles for each rotation
+//for 4x4 matrix we need 6 rotation meaning 25*6 =150 cycles from this module 
