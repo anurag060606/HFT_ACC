@@ -6,6 +6,19 @@
 //so we'll have a qr decomposer, cordic rotators and then hardware for backsubstitution 
 //for divisiosn we will be using the restoring division module used earlier
 
+
+//important : datapath widths for this solver
+//there's multiple datapaths
+//the input covariance matrix elements come in width of 48 by default
+//the qr datapath width is 34 by default (used for augmented matrix)
+//for storing y1 y2 y3 y4 we have registers of 46 bits this is to make sure that division by a very small pivot doesnt result in overflow
+//to solve the problem of extremely small pivot we restrict pivot element to be at least 2^-14 using parameter MINPIVOT rejecting pivot smaller than 2^(FBITS-MINPIVOT) in fixed point precision
+//the accumulator is 80 bits Back-substitution accumulator width.
+// A W-bit value multiplied by a YW-bit value can produce
+// W+YW bits. Two additional guard bits accommodate the
+// accumulation of multiple productss 
+
+
 module mv_solver #(
     parameter KWIDTH=48,
     parameter FBITS=28,
