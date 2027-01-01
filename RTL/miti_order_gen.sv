@@ -10,7 +10,6 @@
 //That means this RTL does not wait for exchange execution reports. It assumes that sending an order is enough to update its internal position estimate.
 
 module miti_order_gen #(
-    parameter logic signed [31:0] CAPITAL= 32'sd100_000_000, //100k cents as default
     parameter MAX_ORDER=1024,
     parameter MIN_ORDER = 10,
     parameter LOT_LOG=0,
@@ -18,6 +17,7 @@ module miti_order_gen #(
 
 ) (
     input logic clk, rst_n, start, 
+    input logic [30:0] capital,
     input logic [3:0][31:0] w,
     input logic [3:0][32:0] midtimestwo, 
     input logic [31:0] curr_bid[4],
@@ -41,6 +41,7 @@ module miti_order_gen #(
 
     logic [3:0][31:0] qty;
     logic signed [3:0][31:0]  pos;
+    logic [30:0] capital_reg;
     //qty to store the final order quantity 
     // pos:    Current believed position in each stock (in shares).
     //         Signed because positions can be positive or negative:
@@ -56,7 +57,7 @@ module miti_order_gen #(
         logic [32:0] mag;
         //first thigns first we should clamp portfolio weight
         assign wc=($signed(w[i])>WMAX)? WMAX : ($signed(w[i])<-WMAX) ? -WMAX: $signed (w[i]) ;
-        assign value = (64'(wc)*64'(CAPITAL))>>>16;
+        assign value = (64'(wc)*64'(capital_reg))>>>16;
 
         restoring_divider #(
             .NWIDTH(64),
@@ -99,6 +100,7 @@ module miti_order_gen #(
             case (state)
                 IDLE: begin
                     if(start) begin
+                        capital_reg<=capital;
                         state<=DIV;
                     end                 
                 end
