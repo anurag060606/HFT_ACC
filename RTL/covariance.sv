@@ -6,7 +6,7 @@ module covariance #(
     parameter LAMBDA = 5
 ) (
     input logic clk,rst_n, start, 
-    input logic [3:0][21:0] return,
+    input logic [3:0][21:0] ret,
     output logic done, 
     output logic [3:0][3:0][47:0] kmat
 );
@@ -16,10 +16,10 @@ module covariance #(
         for(genvar c=0;c<r;c++) begin : duplicates
             assign nextmat[r][c]='0;
         end
-        for (genvar c =r;c<4;c++) begin
+        for (genvar c =r;c<4;c++) begin: columns
             logic signed [43:0] product;
-            logic signed [42:0] delta;
-            assign product= $signed (return[r])*$signed(return[c]);
+            logic signed [48:0] delta;
+            assign product= $signed (ret[r])*$signed(ret[c]);
             assign delta=49'(product) - 49'($signed(kmat[r][c]));
             assign nextmat[r][c]=$signed(kmat[r][c]) + 48'(delta >>>LAMBDA);
         end
@@ -34,8 +34,9 @@ module covariance #(
                 for(int c=0;c<4;c++) begin
                     kmat[r][c]<= (c>=r)?nextmat[r][c]:nextmat[c][r];
                 end
-                done<=1;
             end
+            done<=1;
+
         end
     end
 endmodule
